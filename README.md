@@ -8,6 +8,16 @@ Data: UCI *Online Retail* (https://archive.ics.uci.edu/dataset/352/online+retail
 (UK gift retailer, 2010-2011, CC BY 4.0), 396,337 purchase lines after cleaning,
 4,334 customers, 3,659 products, 18,402 orders. Downloaded automatically on first run.
 
+## Screenshots
+
+The shop page: search, category and price filters, and a product grid.
+
+![Shop page](docs/shop.jpg)
+
+The cart page: quantities, a running total, and suggestions that update as the cart changes. Each suggestion states why it is shown.
+
+![Cart page with suggestions](docs/cart.jpg)
+
 ## The app
 
 ```
