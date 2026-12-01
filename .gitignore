@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+
+# built on first run by data_prep.py
+data/clean.csv.gz
