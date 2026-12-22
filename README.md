@@ -127,7 +127,7 @@ product relationships, so the numbers are likely somewhat optimistic.
 ```
 pip install -r requirements.txt
 python evaluate.py          # prints the table above (about 1 min the first time)
-python -m pytest tests      # 13 tests
+python -m pytest tests      # 26 tests, 2 skipped
 streamlit run app.py        # opens the shop
 ```
 
