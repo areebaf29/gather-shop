@@ -114,7 +114,9 @@ class Recommender:
         if exclude:
             scores[list(exclude)] = -np.inf
         scores[self.item_orders < 3] = -np.inf          # too rare to recommend
-        top = np.argpartition(-scores, k)[:k]
+        # argpartition needs kth < len(scores): a catalogue smaller than k, or a
+        # request for more items than exist, would otherwise raise ValueError.
+        top = np.argpartition(-scores, min(k, len(scores) - 1))[:k]
         top = top[np.argsort(-scores[top])]
         return [int(i) for i in top if np.isfinite(scores[i])]
 
@@ -145,7 +147,9 @@ class Recommender:
         return self._top(s, seen, k)
 
     def for_customer(self, customer, k=10, model="hybrid"):
-        orders = self.history[customer]
+        orders = self.history.get(customer)
+        if not orders:                                   # a new shopper has no history
+            return self.for_basket([], k=k, model=model)
         ids = self.recommend(model, orders, k)
         return [self.explain(i, orders, model) for i in ids]
 
