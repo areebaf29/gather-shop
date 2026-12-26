@@ -1,12 +1,22 @@
 """Cart state helpers (pure functions, so they are easy to test).
 
-A cart is a dict of StockCode -> quantity.
+A cart is a dict of StockCode -> quantity. A line only exists while its
+quantity is positive: adding -1 to a line of 1 removes it, so no path can
+leave a cart holding a negative quantity.
 """
+
+# A shared cart link is a URL someone else can write. Past this many lines the
+# rest is ignored rather than rendered.
+MAX_CART_LINES = 200
 
 
 def add(cart: dict, code: str, qty: int = 1) -> dict:
     cart = dict(cart)
-    cart[code] = cart.get(code, 0) + qty
+    total = cart.get(code, 0) + qty
+    if total <= 0:
+        cart.pop(code, None)
+    else:
+        cart[code] = total
     return cart
 
 
@@ -35,10 +45,14 @@ def total_inr(cart: dict, price_gbp: dict, gbp_to_inr) -> int:
                  * gbp_to_inr)
 
 
-def parse_cart_param(value: str) -> dict:
-    """Parse a shareable cart string like '85123A,20725,20725' -> {code: qty}."""
+def parse_cart_param(value: str, limit: int = MAX_CART_LINES) -> dict:
+    """Parse a shareable cart string like '85123A,20725,20725' -> {code: qty}.
+
+    At most `limit` lines are read. The parameter comes from the address bar,
+    so its length is not under our control.
+    """
     cart: dict = {}
-    for token in (value or "").split(","):
+    for token in (value or "").split(",")[:limit]:
         code = token.strip().upper()
         if code:
             cart[code] = cart.get(code, 0) + 1
