@@ -91,3 +91,17 @@ def test_featured_images_present():
     bath = {"20961", "20963", "20966", "21106", "21107", "21944",
             "21945", "23076", "23077", "23078", "23445"}
     assert bath <= images                        # every bath product has its own image
+
+
+def test_a_negative_quantity_cannot_leave_a_negative_line():
+    c = cart_mod.add({}, "85123A", 2)
+    c = cart_mod.add(c, "85123A", -1)
+    assert c == {"85123A": 1}
+    assert cart_mod.add(c, "85123A", -1) == {}
+    assert cart_mod.add({}, "85123A", -3) == {}
+
+
+def test_a_very_long_cart_parameter_is_capped():
+    """The cart comes from the address bar, so anyone can write it."""
+    parsed = cart_mod.parse_cart_param(",".join(["85123A"] * 500))
+    assert sum(parsed.values()) == cart_mod.MAX_CART_LINES
