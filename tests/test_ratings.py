@@ -20,3 +20,14 @@ def test_simulated_ratings_are_stable_and_in_range():
 def test_ratings_vary_across_products():
     codes = [str(20000 + i) for i in range(50)]
     assert len({ratings.rating(c) for c in codes}) > 3
+
+
+def test_the_documented_range_is_reachable():
+    # The docstrings promise 3.5-5.0 and 12-480. With a span of 15 the top of
+    # the rating range could never be reached and no product ever showed five
+    # filled stars.
+    codes = [str(i) for i in range(20000)]
+    assert min(ratings.rating(c) for c in codes) == 3.5
+    assert max(ratings.rating(c) for c in codes) == 5.0
+    assert min(ratings.rating_count(c) for c in codes) == 12
+    assert max(ratings.rating_count(c) for c in codes) == 480
