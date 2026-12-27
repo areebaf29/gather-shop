@@ -312,7 +312,7 @@ else:
             if code not in CAT.index:
                 continue
             p = CAT.loc[code]
-            line_inr = currency.to_inr(p["price"]) * qty
+            line_inr = cart_mod.line_inr(p["price"], qty, currency.GBP_TO_INR)
             total += line_inr
             with st.container(key=f"cartrow_{code}"):
                 c_img, c_info = st.columns([1, 3.6])
