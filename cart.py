@@ -39,10 +39,20 @@ def count(cart: dict) -> int:
     return sum(cart.values())
 
 
+def line_inr(price_gbp: float, qty: int, gbp_to_inr) -> int:
+    """One line in whole rupees: the amount the cart page shows for that line."""
+    return round(price_gbp * qty * gbp_to_inr)
+
+
 def total_inr(cart: dict, price_gbp: dict, gbp_to_inr) -> int:
-    """Cart total in whole rupees given a StockCode -> GBP price map."""
-    return round(sum(price_gbp[c] * q for c, q in cart.items() if c in price_gbp)
-                 * gbp_to_inr)
+    """Cart total in whole rupees given a StockCode -> GBP price map.
+
+    The sum of the rounded lines, not a rounding of the sum: the total has to
+    equal what the lines add up to on the page. Rounding once at the end gave a
+    different number, so the helper and the cart disagreed.
+    """
+    return sum(line_inr(price_gbp[c], q, gbp_to_inr)
+               for c, q in cart.items() if c in price_gbp)
 
 
 def parse_cart_param(value: str, limit: int = MAX_CART_LINES) -> dict:
