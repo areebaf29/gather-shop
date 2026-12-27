@@ -105,3 +105,19 @@ def test_a_very_long_cart_parameter_is_capped():
     """The cart comes from the address bar, so anyone can write it."""
     parsed = cart_mod.parse_cart_param(",".join(["85123A"] * 500))
     assert sum(parsed.values()) == cart_mod.MAX_CART_LINES
+
+
+def test_the_total_is_the_sum_of_the_lines():
+    """The cart page adds up rounded lines; the helper used to round the sum."""
+    prices = {"85123A": 0.424, "20725": 0.424}
+    cart = {"85123A": 1, "20725": 1}
+    lines = [cart_mod.line_inr(prices[c], q, currency.GBP_TO_INR) for c, q in cart.items()]
+    assert cart_mod.total_inr(cart, prices, currency.GBP_TO_INR) == sum(lines)
+    # the two rules really do differ here, so this is not a vacuous check
+    assert round(sum(prices[c] * q for c, q in cart.items()) * currency.GBP_TO_INR) != sum(lines)
+
+
+def test_an_unpriced_line_is_left_out_rather_than_crashing():
+    prices = {"85123A": 0.42}
+    assert cart_mod.total_inr({"85123A": 1, "GONE": 2}, prices, currency.GBP_TO_INR) == cart_mod.line_inr(
+        prices["85123A"], 1, currency.GBP_TO_INR)
