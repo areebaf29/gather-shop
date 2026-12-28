@@ -169,13 +169,13 @@ class Recommender:
         uniq = [c for c in dict.fromkeys(codes) if c in self.cat.index]
         if not uniq:
             return []
-        groups = {}
+        groups: dict[str, list[int]] = {}
         for c in uniq:
             groups.setdefault(group_of(c), []).append(self.cat.index[c])
         skip = {self.cat.index[c] for c in uniq}
         skip |= {self.cat.index[c] for c in exclude if c in self.cat.index}
         fn = self.item_f / (np.linalg.norm(self.item_f, axis=1, keepdims=True) + 1e-9)
-        per_group = []  # list of sorted candidate lists, one per cart group
+        per_group: list[tuple[str, list[tuple[float, int, int, int]]]] = []  # one sorted list per cart group
         for g, gseeds in groups.items():
             sims = fn @ fn[gseeds].T
             best = sims.argmax(axis=1)
@@ -190,7 +190,8 @@ class Recommender:
                                i, gseeds[int(best[i])]))
             scored.sort(key=lambda t: (-t[0], -t[1]))
             per_group.append((g, scored))
-        out, used = [], set()
+        out: list[dict] = []
+        used: set[int] = set()
         rank = 0
         deepest = max((len(sc) for _g, sc in per_group), default=0)
         while len(out) < k and rank < deepest:
@@ -254,7 +255,7 @@ class Recommender:
         if not items:
             return []
         skip = set(items) | {self.cat.index[c] for c in exclude if c in self.cat.index}
-        per_seed = []  # (seed item, [(lift, shared orders, item), ...])
+        per_seed: list[tuple[int, list[tuple[float, int, int]]]] = []  # (seed item, [(lift, shared orders, item), ...])
         for c, s in zip(uniq, items):
             allowed = set(rules.get(type_of(c), []))
             if not allowed:
@@ -273,7 +274,8 @@ class Recommender:
                 scored.append((float(lift), int(n), i))
             scored.sort(key=lambda t: (-t[0], -t[1]))
             per_seed.append((s, scored[:k]))
-        out, used = [], set()
+        out: list[dict] = []
+        used: set[int] = set()
         rank = 0
         deepest = max((len(cand) for _s, cand in per_seed), default=0)
         while len(out) < k and rank < deepest:
@@ -386,7 +388,7 @@ class Recommender:
         idx = self.cat.index
         t = test.assign(item=test["StockCode"].map(idx))
         targets = t.groupby("CustomerID")["item"].agg(lambda s: set(s.dropna().astype(int)))
-        res = {m: dict(hit=[], recall=[], ndcg=[]) for m in models}
+        res: dict = {m: dict(hit=[], recall=[], ndcg=[]) for m in models}
         custs = [c for c in targets.index if c in self.history]
         if max_customers:
             custs = custs[:max_customers]
