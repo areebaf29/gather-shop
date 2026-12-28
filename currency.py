@@ -9,7 +9,9 @@ an Indian shopper. It is not a live rate.
 GBP_TO_INR = 122.0
 
 
-def to_inr(gbp: float) -> float:
+def to_inr(gbp: float) -> int:
+    """Whole rupees. `round` of a float is an int, and the grouping helper below
+    needs an int, so the annotation says int."""
     return round(gbp * GBP_TO_INR)
 
 
@@ -19,7 +21,7 @@ def _indian_grouping(n: int) -> str:
     if len(s) <= 3:
         return s
     head, tail = s[:-3], s[-3:]
-    groups = []
+    groups: list[str] = []
     while len(head) > 2:
         groups.insert(0, head[-2:])
         head = head[:-2]
