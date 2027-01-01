@@ -9,13 +9,12 @@ that would repeat a card, and a capped evaluation.
 import os
 import sys
 
-import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from recsys import Recommender, split_last_order  # noqa: E402
 
-from test_recsys import _RULES, _group_of, _label_of, toy_log  # noqa: E402
+from test_recsys import _group_of, _label_of, toy_log  # noqa: E402
 
 
 @pytest.fixture(scope="module")
